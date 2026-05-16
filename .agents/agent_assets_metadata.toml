@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "tnCo1n8UasLbqjJ__MxEQ"
+uri = "file://streetdash.apk.zip"
+type = "unspecified"
+title = "StreetDash.apk (Signed Release Build)"
