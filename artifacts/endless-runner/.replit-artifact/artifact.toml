@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Street Dash - Endless Runner"
+version = "1.0.0"
+id = "artifacts/endless-runner"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22373
+
+[services.development]
+run = "pnpm --filter @workspace/endless-runner run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/endless-runner", "run", "build" ]
+publicDir = "artifacts/endless-runner/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22373"
+BASE_PATH = "/"
