@@ -1,45 +1,59 @@
-# [Project name]
+# Street Dash — Endless Runner
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A 3D endless runner game built with Three.js and React, running fully in the browser.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Game runs automatically via the `artifacts/endless-runner: web` workflow
+- `pnpm --filter @workspace/endless-runner run typecheck` — type-check the game
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000, optional)
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Game: Three.js 0.184, React 18, Vite
+- UI overlay: React + Tailwind CSS
+- No backend required for the game itself
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/endless-runner/src/game/` — all game logic (TypeScript)
+  - `constants.ts` — tuning numbers (speed, lanes, colors)
+  - `Player.ts` — animated character controller, hit detection, power-up state
+  - `World.ts` — procedural city world generation (road, buildings, lamp posts, billboards)
+  - `Obstacles.ts` — obstacle spawning patterns + coin/power-up pickup system
+  - `Particles.ts` — GPU particle system (coin sparks, dust, explosions, speed lines)
+  - `Game.ts` — main game loop, camera, input, state machine
+- `artifacts/endless-runner/src/pages/GamePage.tsx` — React HUD overlay + menus
+- `artifacts/endless-runner/src/App.tsx` — root component
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- All game objects live in a single Three.js Scene; scrolling is achieved by moving the player group Z position rather than moving the camera, making obstacle/pickup Z math simpler.
+- The particle system uses a single `THREE.Points` object with a pre-allocated Float32Array pool (max 2000 particles) — no per-frame allocations.
+- React is used only for the HUD/menu overlay (pointer-events-none div on top of the canvas); the game loop is entirely vanilla Three.js RAF.
+- Obstacle and pickup spawn/cull is driven by `scrollZ`, a monotonically increasing value; chunks beyond `scrollZ + 12` are removed.
+- Power-ups are timers on the Player object; the Game class reads them each tick for collision/speed modifiers.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Street Dash is a 3-lane 3D endless runner. The player must dodge and jump over obstacles while collecting coins and power-ups. Features:
+- Swipe (mobile) or arrow key / WASD (desktop) controls
+- Jump, roll, and lane-switch mechanics
+- Procedurally generated cyberpunk city (buildings, neon signs, lamp posts)
+- 4 power-ups: Magnet (auto-collect coins), Shield (absorbs one hit), 2× Score Multiplier, Speed Boost
+- Particle effects for coin collection, impacts, dust trails, speed lines
+- Lives system (3 hearts) + one free revive per run
+- Persistent high score via localStorage
+- Slow day/night lighting cycle
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Target: web browser game (Three.js), NOT Android APK
+- All game code lives in `artifacts/endless-runner/src/game/`
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- WebGL is not available in the Replit screenshot tool (headless browser, no GPU). The game will show "WebGL Not Available" in previews taken by the agent. It works correctly in any real browser.
+- The C++ files in `app/src/main/cpp/` are dead code from an earlier misguided approach — they can be deleted safely.
+- `setIdlePose()` on Player must remain public (called from Game.tickMenu).
